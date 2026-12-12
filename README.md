@@ -23,7 +23,7 @@ python app/cli.py analysis
 python app/cli.py admin-cutoff
 ```
 
-The collector and scheduler use the configured database and Carbon Intensity API. See `app/cli.py --help` for supported commands.
+The analysis command writes its detailed tables and metrics to `outputs/analysis_results_latest.json` and saves the five figures under `figures/`. The collector and scheduler use the configured database and Carbon Intensity API. See `app/cli.py --help` for supported commands. If no decision rows were recorded, Figure 4 says the model comparison is unavailable instead of fabricating predictions.
 
 ## Data and reproducibility
 

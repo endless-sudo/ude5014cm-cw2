@@ -1,0 +1,171 @@
+{
+  "q1": {
+    "n_days": 21,
+    "mean_delta": 27.02380952380953,
+    "std_delta": 32.042551384157115,
+    "boot3_ci_lo": 11.686111111111115,
+    "boot3_ci_hi": 38.89007936507935,
+    "boot3_p": 0.0,
+    "boot5_ci_lo": 14.753968253968264,
+    "boot5_ci_hi": 36.75396825396826,
+    "boot5_p": 0.0,
+    "hac_ci_lo": 14.485472039486076,
+    "hac_ci_hi": 39.56214700813297,
+    "hac_p": 2.3968507461849497e-05,
+    "reject_h0_5pct": true
+  },
+  "robustness_checks": [
+    {
+      "check": "RC1",
+      "description": "Full-coverage subset (6/6 morning, 12/12 overnight)",
+      "n": 21,
+      "mean": 27.02380952380953,
+      "direction_consistent": true
+    },
+    {
+      "check": "RC2",
+      "description": "Exclude first 2 calendar days (startup period)",
+      "n": 19,
+      "mean": 26.162280701754394
+    },
+    {
+      "check": "RC3",
+      "description": "10% trimmed mean",
+      "n": 21,
+      "trimmed_mean": 24.053921568627455
+    },
+    {
+      "check": "RC4",
+      "description": "Wilcoxon signed-rank (H1: \u0394>0)",
+      "statistic": 201.0,
+      "p_value": 0.0009293556213378906,
+      "n": 21
+    },
+    {
+      "check": "RC5",
+      "description": "Weekday vs weekend split",
+      "weekday_mean": 36.527777777777786,
+      "weekend_mean": 3.2638888888888977,
+      "n_weekday": 15,
+      "n_weekend": 6
+    },
+    {
+      "check": "RC6",
+      "description": "Lag-1 autocorrelation of \u0394(d)",
+      "acf1": 0.10003085889733042,
+      "note": "Informs block size choice for bootstrap."
+    },
+    {
+      "check": "RC7",
+      "description": "Variance stability (first vs second half)",
+      "std_first_half": 24.18473302991775,
+      "std_second_half": 38.89680889770062,
+      "n_first": 10,
+      "n_second": 11
+    }
+  ],
+  "q2_model_comparison": [
+    {
+      "model_id": "M0",
+      "n": 288,
+      "mae": 46.5,
+      "rmse": 54.2215,
+      "m0_mae": 46.5,
+      "m0_rmse": 54.2215
+    }
+  ],
+  "q3_emissions": [
+    {
+      "day_number": 18,
+      "calendar_date": "2026-12-05 00:00:00",
+      "ci_overnight": 208.17,
+      "ci_morning": 214.33,
+      "overnight_n": 12,
+      "morning_n": 6,
+      "saving_kg_co2": -0.018480000000000076
+    },
+    {
+      "day_number": 19,
+      "calendar_date": "2026-12-06 00:00:00",
+      "ci_overnight": 255.08,
+      "ci_morning": 250.0,
+      "overnight_n": 12,
+      "morning_n": 6,
+      "saving_kg_co2": 0.015240000000000038
+    },
+    {
+      "day_number": 20,
+      "calendar_date": "2026-12-07 00:00:00",
+      "ci_overnight": 245.75,
+      "ci_morning": 232.33,
+      "overnight_n": 12,
+      "morning_n": 6,
+      "saving_kg_co2": 0.04025999999999996
+    },
+    {
+      "day_number": 21,
+      "calendar_date": "2026-12-08 00:00:00",
+      "ci_overnight": 230.25,
+      "ci_morning": 227.83,
+      "overnight_n": 12,
+      "morning_n": 6,
+      "saving_kg_co2": 0.007259999999999963
+    },
+    {
+      "day_number": 22,
+      "calendar_date": "2026-12-09 00:00:00",
+      "ci_overnight": 102.17,
+      "ci_morning": 172.33,
+      "overnight_n": 12,
+      "morning_n": 6,
+      "saving_kg_co2": -0.21048000000000003
+    },
+    {
+      "day_number": 23,
+      "calendar_date": "2026-12-10 00:00:00",
+      "ci_overnight": 57.0,
+      "ci_morning": 105.17,
+      "overnight_n": 12,
+      "morning_n": 6,
+      "saving_kg_co2": -0.14451
+    }
+  ],
+  "coverage": [
+    {
+      "partition_label": "TEST",
+      "total": 288,
+      "captured": 288,
+      "startup_loss": 0,
+      "unavail": 0,
+      "pending_cutoff": 0,
+      "still_pending": 0
+    },
+    {
+      "partition_label": "TRAIN",
+      "total": 624,
+      "captured": 576,
+      "startup_loss": 48,
+      "unavail": 0,
+      "pending_cutoff": 0,
+      "still_pending": 0
+    },
+    {
+      "partition_label": "VAL",
+      "total": 144,
+      "captured": 144,
+      "startup_loss": 0,
+      "unavail": 0,
+      "pending_cutoff": 0,
+      "still_pending": 0
+    }
+  ],
+  "figures": [
+    "figures\\fig1_daily_mean_ci.png",
+    "figures\\fig2_diurnal_contrast.png",
+    "figures\\fig3_heatmap.png",
+    "figures\\fig4_model_vs_actual.png",
+    "figures\\fig5_coverage_loss.png"
+  ],
+  "attribution": "Contains National Grid ESO Carbon Intensity data, licensed under CC BY 4.0.",
+  "generated_at_utc": "2026-12-12T12:39:40.892804+00:00"
+}

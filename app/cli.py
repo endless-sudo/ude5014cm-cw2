@@ -156,6 +156,14 @@ def cmd_analysis() -> None:
     _header()
     from app.analysis import run_full_analysis
     results = run_full_analysis()
+    results["generated_at_utc"] = datetime.now(timezone.utc).isoformat()
+    output_path = Path(PROJECT_ROOT) / "outputs" / "analysis_results_latest.json"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(
+        json.dumps(results, indent=2, default=str, allow_nan=True) + "\n",
+        encoding="utf-8",
+    )
+    print(f"\nDetailed analysis results saved: {output_path.relative_to(PROJECT_ROOT)}")
     print("\n── Q1 Diurnal Contrast ──")
     q1 = results.get("q1", {})
     print(f"  N days eligible: {q1.get('n_days', 'N/A')}")

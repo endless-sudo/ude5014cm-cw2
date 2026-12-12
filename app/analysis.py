@@ -242,20 +242,36 @@ def q2_model_comparison() -> pd.DataFrame:
     Strictly exploratory — no superiority claims.
     """
     rows = run_query("""
-        SELECT
-          sd.model_id,
-          COUNT(*) AS n,
-          ROUND(AVG(ABS(sd.predicted_intensity - o.actual_intensity)),4) AS mae,
-          ROUND(SQRT(AVG(POWER(sd.predicted_intensity - o.actual_intensity,2))),4) AS rmse,
-          ROUND(AVG(ABS(o.forecast_intensity - o.actual_intensity)),4)   AS m0_mae,
-          ROUND(SQRT(AVG(POWER(o.forecast_intensity - o.actual_intensity,2))),4) AS m0_rmse
-        FROM saved_decisions sd
-        JOIN outcomes o ON o.outcome_id = sd.outcome_id
-        WHERE o.outcome_status = 'CAPTURED'
-          AND o.actual_intensity IS NOT NULL
-          AND o.partition_label = 'TEST'
-        GROUP BY sd.model_id
-        ORDER BY mae
+        WITH test_support AS (
+          SELECT outcome_id, actual_intensity, forecast_intensity
+            FROM outcomes
+           WHERE outcome_status = 'CAPTURED'
+             AND actual_intensity IS NOT NULL
+             AND partition_label = 'TEST'
+             AND forecast_intensity IS NOT NULL
+             AND forecast_captured_utc <= TRUNC(slot_start_utc) - 8/24
+        ),
+        scored AS (
+          SELECT 'M0' AS model_id, outcome_id, actual_intensity,
+                 forecast_intensity AS predicted_intensity,
+                 forecast_intensity AS m0_prediction
+            FROM test_support
+          UNION ALL
+          SELECT sd.model_id, ts.outcome_id, ts.actual_intensity,
+                 sd.predicted_intensity, ts.forecast_intensity AS m0_prediction
+            FROM saved_decisions sd
+            JOIN test_support ts ON ts.outcome_id = sd.outcome_id
+           WHERE sd.model_id <> 'M0'
+        )
+        SELECT model_id,
+               COUNT(*) AS n,
+               ROUND(AVG(ABS(predicted_intensity - actual_intensity)),4) AS mae,
+               ROUND(SQRT(AVG(POWER(predicted_intensity - actual_intensity,2))),4) AS rmse,
+               ROUND(AVG(ABS(m0_prediction - actual_intensity)),4) AS m0_mae,
+               ROUND(SQRT(AVG(POWER(m0_prediction - actual_intensity,2))),4) AS m0_rmse
+          FROM scored
+         GROUP BY model_id
+         ORDER BY mae
     """)
     return pd.DataFrame(rows)
 
@@ -395,6 +411,10 @@ def generate_all_figures() -> list[str]:
         plt.colorbar(im, ax=ax, label="gCO₂/kWh")
         ax.set_yticks(range(0, 48, 4))
         ax.set_yticklabels([f"{h//2:02d}:{(h%2)*30:02d}" for h in range(0, 48, 4)])
+        x_positions = np.arange(len(pivot3.columns))
+        tick_positions = x_positions[::max(1, len(x_positions) // 10)]
+        ax.set_xticks(tick_positions)
+        ax.set_xticklabels([str(int(pivot3.columns[i])) for i in tick_positions])
         ax.set_xlabel("Day Number")
         ax.set_ylabel("Half-hour (UTC)")
         ax.set_title("Fig 3: Mean Carbon Intensity Heatmap (Day × Half-hour)")
@@ -431,6 +451,23 @@ def generate_all_figures() -> list[str]:
         fig.savefig(path4, bbox_inches="tight", dpi=150)
         plt.close(fig)
         saved_paths.append(str(path4))
+    else:
+        # Keep the five-figure report complete without inventing unrecorded
+        # forecasts. This makes the missing decision evidence explicit.
+        fig, ax = plt.subplots(figsize=(10, 4))
+        ax.axis("off")
+        ax.set_title("Fig 4: Model Predictions vs Actual CI (Test Phase)")
+        ax.text(0.5, 0.58, "No saved decision records were available",
+                ha="center", va="center", fontsize=15, weight="bold",
+                transform=ax.transAxes)
+        ax.text(0.5, 0.42,
+                "A test-period model-versus-actual comparison cannot be calculated.",
+                ha="center", va="center", fontsize=11, transform=ax.transAxes)
+        fig.text(0.5, 0.04, CC_ATTR, ha="center", fontsize=7, style="italic")
+        path4 = FIGURES_DIR / "fig4_model_vs_actual.png"
+        fig.savefig(path4, bbox_inches="tight", dpi=150)
+        plt.close(fig)
+        saved_paths.append(str(path4))
 
     # ── Figure 5: Coverage & Loss bar chart (720 assignable slots) ────────────
     df_cov = coverage_summary()
@@ -446,7 +483,10 @@ def generate_all_figures() -> list[str]:
             ax.bar(x + i * w, vals, w, label=label, color=color, alpha=0.85)
         ax.set_xticks(x + w * 2)
         ax.set_xticklabels(df_cov["partition_label"].tolist())
-        ax.set_title("Fig 5: Coverage & Loss Accounting (720 Assignable Slots)")
+        total_slots = int(df_cov["total"].sum())
+        ax.set_title(
+            f"Fig 5: Coverage & Loss by TRAIN/VAL/TEST (n={total_slots}; BUFFER excluded)"
+        )
         ax.set_ylabel("Slot Count")
         ax.legend(fontsize=8)
         fig.text(0.5, -0.05, CC_ATTR, ha="center", fontsize=7, style="italic")
