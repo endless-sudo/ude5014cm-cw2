@@ -1,0 +1,146 @@
+================================================================================
+UDE5014CM CW2 — PIPELINE LIVE HEALTH & STATUS AUDIT REPORT
+Protocol v4 | Commit 604c45a | Approved 2026-11-18 04:48:00 UTC
+Generated: 2026-11-19 17:33:30 UTC (22:33:30 +05:00)
+Module Leader: Sanjar Bekov | Student: Firdavsbek
+Submission Deadline: 14 December 2026
+Contains National Grid ESO Carbon Intensity data, licensed under CC BY 4.0.
+================================================================================
+
+1. EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Overall Status:            100% OPERATIONAL & HEALTHY
+Database Engine:           Oracle AI Database 23ai Free (Docker container `oracle23ai-cw2`)
+Connection Mode:           oracledb Thin Mode (Zero thick client dependency)
+Scheduled Polling:         Windows Task Scheduler registered & active (Ready)
+Poll Cadence:              Every 30 minutes at :10 and :40 past each hour (UTC)
+Total Half-Hour Slots:     1,104 slots (Schedule A calendar spine 18 Nov - 10 Dec 2026)
+Automated Tests (pytest):  17 / 17 PASSED (100%)
+Query 5 Leakage Audit:     0 ROWS (CLEAN - No feature leakage detected)
+Quarantine Payloads:       0 (100% valid API payload compliance)
+
+
+2. DATABASE & CONTAINER STATUS
+--------------------------------------------------------------------------------
+Container Name:            oracle23ai-cw2
+Container Image:           container-registry.oracle.com/database/free:latest
+Container Status:          Up 20 hours (healthy)
+Listener Port:             1521/tcp -> 0.0.0.0:1521
+Pluggable Database:        FREEPDB1 (OPEN READ WRITE)
+Application Schema:        carbon_user
+Tables Deployed:           7 (snapshot_polls, quarantine_payloads, outcomes,
+                              saved_decisions, model_fit_manifest,
+                              frozen_model_config, collection_log)
+Sequences Deployed:        3 (poll_seq, qp_seq, log_seq)
+Triggers Active:           3 (trg_polls_immutable, trg_outcomes_immutable,
+                              trg_decisions_immutable)
+Mandatory Constraints:     chk_captured_provenance (ORA-02290 enforced)
+
+
+3. CALENDAR & OUTCOMES LIFECYCLE BREAKDOWN
+--------------------------------------------------------------------------------
+Partition     Status          Slot Count   Date Range (UTC)
+---------     ------          ----------   -------------------------------------
+TRAIN         STARTUP_LOSS    48           2026-11-18 00:00:00 -> 2026-11-18 23:30:00
+TRAIN         CAPTURED        35           2026-11-19 00:00:00 -> 2026-11-19 17:00:00
+TRAIN         PENDING         541          2026-11-19 17:30:00 -> 2026-11-30 23:30:00
+VAL           PENDING         144          2026-12-01 00:00:00 -> 2026-12-03 23:30:00
+BUFFER        PENDING         48           2026-12-04 00:00:00 -> 2026-12-04 23:30:00
+TEST          PENDING         288          2026-12-05 00:00:00 -> 2026-12-10 23:30:00
+--------------------------------------------------------------------------------
+TOTAL                         1,104 slots
+
+* Notes on Accounting:
+  - Day 1 (18 Nov): All 48 slots correctly categorized as STARTUP_LOSS as approved,
+    because initial Day+1 forecast required 17 Nov 16:00 UTC snapshot prior to approval.
+  - Day 2 (19 Nov): 35 of 35 elapsed slots have been CAPTURED with full provenance:
+    (first_captured_actual, first_captured_at_utc, first_poll_id).
+  - 13 remaining slots for 19 Nov (17:30 to 23:30) are currently pending slot completion.
+  - Slots with 24-hr forward forecast populated: 96 slots (complete for 19 Nov and 20 Nov).
+
+
+4. LIVE INTENSITY TELEMETRY & FORECAST ACCURACY (35 CAPTURED SLOTS)
+--------------------------------------------------------------------------------
+Metric                              Value
+------                              -----
+Mean Official Forecast (M0):        170.17 gCO2/kWh
+Mean Actual Carbon Intensity:       178.94 gCO2/kWh
+Mean Bias (Actual - Forecast):      +8.77 gCO2/kWh
+Mean Absolute Error (MAE):          15.17 gCO2/kWh
+Root Mean Squared Error (RMSE):     17.03 gCO2/kWh
+Minimum Actual Intensity Observed:  146.0 gCO2/kWh
+Maximum Actual Intensity Observed:  201.0 gCO2/kWh
+
+
+5. INGESTION PIPELINE & POLLING AUDIT
+--------------------------------------------------------------------------------
+Poll Type         Total Calls   Valid Calls   Invalid / Quarantined   Last Execution (UTC)
+---------         -----------   -----------   ---------------------   --------------------
+OUTCOME_SWEEP     35            35            0                       2026-11-19 17:31:49
+SNAPSHOT_POLL     4             4             0                       2026-11-19 17:31:29
+--------------------------------------------------------------------------------
+Total API Polls:  39            39            0                       2026-11-19 17:31:49
+HTTP Status:      100% 200 OK responses from https://api.carbonintensity.org.uk
+SHA-256 Hashing:  100% verified on all response payloads
+Quarantine Table: 0 rows (No malformed or unparseable payloads encountered)
+
+
+6. LEAKAGE CONTROLS & FORMAL APPROVAL CONDITIONS
+--------------------------------------------------------------------------------
+Condition #1 (Provenance Enforcement):
+  - chk_captured_provenance constraint active on `outcomes`.
+  - Offline fixture test Block 4 confirmed ORA-02290 on INSERT with NULL provenance.
+  - Status: VERIFIED & SEALED in `outputs/oracle_fixture_evidence_604c45a.txt`.
+
+Condition #2 (Cutoffs & Scheduler Cadence):
+  - Scheduled Tasks registered in Windows Task Scheduler:
+      * Task 1: `UDE5014CM_CW2_PollCycle_10` (Fires :10 every hour)
+      * Task 2: `UDE5014CM_CW2_PollCycle_40` (Fires :40 every hour)
+  - 16:00 UTC cutoff & 17:00 UTC decision deadline coded with strict assertion guards.
+  - Query 5 Leakage Audit: 0 rows returned across all candidate fitting boundaries.
+  - Status: VERIFIED & ACTIVE.
+
+Condition #3 (Administrative Cutoff & Statistical Rigor):
+  - Admin cutoff at 2026-12-11 18:00 UTC implemented in Query 3 and `app/collector.py`.
+  - Q1: Signed diurnal contrast Δ(d) with 3-day/5-day moving-block bootstrap + Newey-West HAC.
+  - Q2 & Q3: Maintained strictly as exploratory analyses without superiority claims.
+  - Attribution: "Contains National Grid ESO Carbon Intensity data, licensed under CC BY 4.0."
+  - Status: VERIFIED & COMPLIANT.
+
+
+7. AUTOMATED REGRESSION SUITE (PYTEST)
+--------------------------------------------------------------------------------
+All 17 tests passed in 6.98s:
+  [1]  test_oracle_delete_trigger_blocked               PASSED
+  [2]  test_oracle_null_update_trigger_blocked          PASSED
+  [3]  test_oracle_captured_provenance_constraint       PASSED
+  [4]  test_quarantine_on_invalid_payload               PASSED
+  [5]  test_valid_payload_passes_validation             PASSED
+  [6]  test_16h_cutoff_enforced                         PASSED
+  [7]  test_decision_job_skips_after_1700               PASSED
+  [8]  test_candidate_windows_contiguous                PASSED
+  [9]  test_candidate_windows_tiebreak_earliest_start   PASSED
+  [10] test_leakage_audit_query5_returns_zero           PASSED
+  [11] test_leakage_audit_detects_breach                PASSED
+  [12] test_day7_capped_at_admin_cutoff                 PASSED
+  [13] test_day7_within_cutoff_allowed                  PASSED
+  [14] test_decision_sha256_deterministic               PASSED
+  [15] test_decision_sha256_unique_per_slot             PASSED
+  [16] test_m2_how_mean_fallback                        PASSED
+  [17] test_q1_coverage_filter                          PASSED
+
+
+8. UPCOMING MILESTONES & INTERVENTION SCHEDULE
+--------------------------------------------------------------------------------
+Date & Time (UTC)          Phase / Action Required
+-----------------          -----------------------------------------------------
+19 Nov -> 30 Nov 16:00     Continuous autonomous Train collection (:10 & :40 polls)
+30 Nov 2026 16:00          Execute VAL_D1 fitting run (M0-M4 trained on Train data)
+01 Dec 2026 16:00          Execute VAL_D2 fitting run
+02 Dec 2026 16:00          Execute VAL_D3 fitting run
+04 Dec 2026 12:00          MODEL SELECTION FREEZE (Refit winning model, persist row)
+05 Dec -> 10 Dec 17:00     Test Phase DECISION_JOB (Persist daily 6-slot decision)
+11 Dec 2026 18:00          Execute Admin Cutoff (Query 3 classification)
+12 Dec -> 13 Dec           Run analysis.py, export figures 1-5 & generate report tables
+14 Dec 2026                Final Coursework Submission Deadline
+================================================================================

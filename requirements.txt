@@ -1,0 +1,11 @@
+oracledb
+python-dotenv
+pandas
+numpy
+scipy
+statsmodels
+scikit-learn
+matplotlib
+seaborn
+fastapi
+uvicorn

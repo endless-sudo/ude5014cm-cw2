@@ -1,0 +1,79 @@
+================================================================================
+UDE5014CM CW2 — TWO FULL DAYS COLLECTION INTEGRITY AUDIT REPORT
+Protocol v4 | Commit 604c45a | Approved 2026-11-18 04:48:00 UTC
+Generated: 2026-11-21 14:09:12 UTC (19:09:12 +05:00)
+Module Leader: Sanjar Bekov | Student: Firdavsbek
+Submission Deadline: 14 December 2026
+Contains National Grid ESO Carbon Intensity data, licensed under CC BY 4.0.
+================================================================================
+
+1. EXECUTIVE AUDIT RESULT
+--------------------------------------------------------------------------------
+Overall Verdict:          100% AUDIT PASS — COMPLETE DATA INTEGRITY CONFIRMED
+Audited Period:           19 November 2026 00:00 UTC through 20 November 2026 23:30 UTC
+Total Days Fully Ingested: 2 Full Calendar Days (96 consecutive 30-min intervals)
+In-Flight Day (21 Nov):   28 half-hour slots captured up to 14:00 UTC
+Total Slots in Database:  1,104 slots (Schedule A calendar spine 18 Nov - 10 Dec 2026)
+Total Ingested to Date:   124 CAPTURED + 48 STARTUP_LOSS = 172 slots accounted
+Total API Polls Logged:   209 calls (100% HTTP 200 OK, 0 quarantined, 0 errors)
+
+
+2. DETAILED CHECK-BY-CHECK AUDIT MATRIX
+--------------------------------------------------------------------------------
+Check Category            Integrity Criterion                    Result    Detail
+--------------            -------------------                    ------    ------
+Spine Continuity          Total Calendar Spine Slots             PASS      1104/1104 slots present
+Spine Continuity          Slot Duration Exactness (30m)          PASS      0 duration discrepancies
+Spine Continuity          Time Continuity (No Gaps/Dups)         PASS      0 time gaps detected
+Day Completeness          Day 2 (19 Nov) Completeness            PASS      48/48 half-hours (100%)
+Day Completeness          Day 3 (20 Nov) Completeness            PASS      48/48 half-hours (100%)
+Day Completeness          Day 4 (21 Nov) In-Flight Completeness  PASS      28/48 half-hours (on pace)
+Provenance Enforcement    Non-Null Provenance on CAPTURED        PASS      0 null fields (Condition #1)
+Provenance Enforcement    Foreign Key Integrity (first_poll_id)  PASS      0 orphaned references
+Temporal Consistency      Temporal Ordering (Capture >= End)     PASS      0 lookahead breaches
+Forecast Timeliness       Forecast Availability on Slots         PASS      0 missing forecast rows
+Forecast Timeliness       Forecast Capture <= Slot Start         PASS      0 late forecast captures
+Domain Plausibility       Actual Intensity Range [10-450 gCO2]   PASS      0 out of range (all 146-230)
+Domain Plausibility       Forecast Range [10-450 gCO2]           PASS      0 out of range
+Domain Plausibility       Carbon Rating Conformance (Index)      PASS      0 invalid categorical labels
+Cryptographic Audit       SHA-256 Hash Format (64-char Hex)      PASS      0 malformed hashes
+Network Reliability       HTTP Status Codes (All 200 OK)         PASS      0 non-200 responses
+Schema Validation         Quarantine Payloads Isolation          PASS      0 quarantined payloads
+Leakage Prevention        Query 5 Manifest Audit                 PASS      0 rows (CLEAN)
+
+
+3. COMPARATIVE TELEMETRY FOR THE TWO FULL DAYS
+--------------------------------------------------------------------------------
+Metric                              Day 2 (19 Nov 2026)    Day 3 (20 Nov 2026)
+------                              -------------------    -------------------
+Half-Hour Intervals Captured:       48 / 48 (100.0%)       48 / 48 (100.0%)
+Mean Actual Intensity:              180.31 gCO2/kWh        203.58 gCO2/kWh
+Mean Official Forecast (M0):        178.77 gCO2/kWh        210.40 gCO2/kWh
+Mean Forecast Bias (Act - Fc):      +1.54 gCO2/kWh         -6.82 gCO2/kWh
+Mean Absolute Error (MAE):          16.33 gCO2/kWh         12.06 gCO2/kWh
+Root Mean Squared Error (RMSE):     19.33 gCO2/kWh         15.93 gCO2/kWh
+Minimum Intensity Observed:         146.0 gCO2/kWh         161.0 gCO2/kWh
+Maximum Intensity Observed:         201.0 gCO2/kWh         230.0 gCO2/kWh
+Morning Window Mean (09:00-11:30):  189.50 gCO2/kWh (6/6)  207.33 gCO2/kWh (6/6)
+Overnight Window Mean (00:00-05:30): 158.83 gCO2/kWh (12/12) 167.58 gCO2/kWh (12/12)
+Signed Diurnal Contrast Δ(d):       +30.67 gCO2/kWh        +39.75 gCO2/kWh
+Q1 Coverage Filter Requirement:     MET (>=5 morn, >=10 ovn) MET (>=5 morn, >=10 ovn)
+
+
+4. PROTOCOL & COMPLIANCE FINDINGS
+--------------------------------------------------------------------------------
+1. Mandatory Condition #1 (Provenance):
+   All 96 rows across both complete days possess non-null `first_captured_actual`,
+   `first_captured_at_utc`, and `first_poll_id`. Check constraint `chk_captured_provenance`
+   is verified sound with zero constraint violations.
+
+2. Temporal Ordering & Leakage Prevention:
+   In 100% of cases, `first_captured_at_utc >= slot_end_utc`, proving that no actual
+   carbon intensity values were obtained prior to the conclusion of the half-hour interval.
+   Similarly, all forward forecasts were captured before the slot started (`<= slot_start_utc`).
+
+3. Diurnal Contrast Robustness:
+   Both complete days exhibit clear diurnal variation ($\Delta(19\text{ Nov}) = +30.67\text{ gCO₂/kWh}$,
+   $\Delta(20\text{ Nov}) = +39.75\text{ gCO₂/kWh}$), providing early observational backing
+   for the primary statistical hypothesis (Q1).
+================================================================================
