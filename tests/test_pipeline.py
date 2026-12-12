@@ -40,7 +40,7 @@ def sample_outcomes_df():
     df = pd.DataFrame(rows)
     df["slot_start_utc"]       = pd.to_datetime(df["slot_start_utc"], utc=True)
     df["first_captured_at_utc"] = pd.to_datetime(df["first_captured_at_utc"], utc=True)
-    df["dow"]       = df["slot_start_utc"].dt.dayofweek
+    df["dow"]       = df["slot_start_utc"].dt.day_of_week
     df["hour_sin"]  = np.sin(2 * np.pi * df["hh_index"] / 48)
     df["hour_cos"]  = np.cos(2 * np.pi * df["hh_index"] / 48)
     df["dow_sin"]   = np.sin(2 * np.pi * df["dow"] / 7)
@@ -347,3 +347,57 @@ def test_q1_coverage_filter():
     assert not np.isnan(df.iloc[0]["delta_d"]), "Day 1 coverage OK — should have delta_d"
     assert np.isnan(df.iloc[1]["delta_d"]),    "Day 2 morning_n=3 — should be NaN"
     assert np.isnan(df.iloc[2]["delta_d"]),    "Day 3 overnight_n=8 — should be NaN"
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# FASTAPI INTEGRATION TESTS — dashboard and manual polling route
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def test_dashboard_renders_without_db(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import web
+
+    monkeypatch.setattr(web, "_db_status", lambda: {
+        "oracle_ok": False, "status_rows": [], "last_poll": "N/A", "leakage_rows": -1
+    })
+    response = TestClient(web.app).get("/")
+
+    assert response.status_code == 200
+    assert "Carbon Intensity Pipeline Dashboard" in response.text
+    assert "/api/coverage" in response.text
+
+
+def test_poll_api_rejects_get():
+    from fastapi.testclient import TestClient
+    from app.web import app
+
+    response = TestClient(app).get("/api/poll")
+
+    assert response.status_code == 405
+    assert "POST" in response.headers["allow"]
+
+
+def test_poll_api_post_calls_collector(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import collector, web
+
+    calls = []
+    monkeypatch.setattr(collector, "run_poll_cycle", lambda: calls.append("poll"))
+    response = TestClient(web.app).post("/api/poll")
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "poll_cycle_complete"
+    assert response.json()["timestamp_utc"].endswith("+00:00")
+    assert calls == ["poll"]
+
+
+def test_q3_saving_sign_matches_lower_overnight_intensity(monkeypatch):
+    from app import analysis
+
+    monkeypatch.setattr(analysis, "run_query", lambda _sql: [{
+        "day_number": 1, "calendar_date": "2026-12-01",
+        "ci_overnight": 200.0, "ci_morning": 210.0,
+        "overnight_n": 12, "morning_n": 6,
+    }])
+    result = analysis.q3_emissions_saving()
+    assert result.loc[0, "saving_kg_co2"] == 0.03

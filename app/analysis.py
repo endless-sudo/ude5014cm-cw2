@@ -196,7 +196,7 @@ def _robustness_checks(df: pd.DataFrame, result: dict) -> list[dict]:
     if "calendar_date" in df.columns:
         df2 = df[df["coverage_met"] & df["delta_d"].notna()].copy()
         df2["calendar_date"] = pd.to_datetime(df2["calendar_date"])
-        df2["is_weekend"] = df2["calendar_date"].dt.dayofweek >= 5
+        df2["is_weekend"] = df2["calendar_date"].dt.day_of_week >= 5
         wd = df2[~df2["is_weekend"]]["delta_d"].values
         we = df2[ df2["is_weekend"]]["delta_d"].values
         checks.append({
@@ -280,7 +280,7 @@ def q2_model_comparison() -> pd.DataFrame:
 
 def q3_emissions_saving() -> pd.DataFrame:
     """
-    Q3 exploratory: daily emissions saving S(d) = (CI_overnight - CI_morning) × 3 / 1000
+    Q3 exploratory: estimated saving S(d) = (CI_morning - CI_overnight) × 3 / 1000
     for Test days only. Strictly exploratory.
     """
     rows = run_query("""
@@ -302,7 +302,7 @@ def q3_emissions_saving() -> pd.DataFrame:
     if not df.empty:
         df["ci_overnight"] = pd.to_numeric(df["ci_overnight"], errors="coerce")
         df["ci_morning"]   = pd.to_numeric(df["ci_morning"],   errors="coerce")
-        df["saving_kg_co2"] = (df["ci_overnight"] - df["ci_morning"]) * 3.0 / 1000
+        df["saving_kg_co2"] = (df["ci_morning"] - df["ci_overnight"]) * 3.0 / 1000
     return df
 
 
@@ -469,7 +469,7 @@ def generate_all_figures() -> list[str]:
         plt.close(fig)
         saved_paths.append(str(path4))
 
-    # ── Figure 5: Coverage & Loss bar chart (720 assignable slots) ────────────
+    # ── Figure 5: Coverage & Loss bar chart by assessed partition ────────────
     df_cov = coverage_summary()
     if not df_cov.empty:
         fig, ax = plt.subplots(figsize=(8, 5))

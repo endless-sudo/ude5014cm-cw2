@@ -82,7 +82,7 @@
       "ci_morning": 214.33,
       "overnight_n": 12,
       "morning_n": 6,
-      "saving_kg_co2": -0.018480000000000076
+      "saving_kg_co2": 0.018480000000000076
     },
     {
       "day_number": 19,
@@ -91,7 +91,7 @@
       "ci_morning": 250.0,
       "overnight_n": 12,
       "morning_n": 6,
-      "saving_kg_co2": 0.015240000000000038
+      "saving_kg_co2": -0.015240000000000038
     },
     {
       "day_number": 20,
@@ -100,7 +100,7 @@
       "ci_morning": 232.33,
       "overnight_n": 12,
       "morning_n": 6,
-      "saving_kg_co2": 0.04025999999999996
+      "saving_kg_co2": -0.04025999999999996
     },
     {
       "day_number": 21,
@@ -109,7 +109,7 @@
       "ci_morning": 227.83,
       "overnight_n": 12,
       "morning_n": 6,
-      "saving_kg_co2": 0.007259999999999963
+      "saving_kg_co2": -0.007259999999999963
     },
     {
       "day_number": 22,
@@ -118,7 +118,7 @@
       "ci_morning": 172.33,
       "overnight_n": 12,
       "morning_n": 6,
-      "saving_kg_co2": -0.21048000000000003
+      "saving_kg_co2": 0.21048000000000003
     },
     {
       "day_number": 23,
@@ -127,7 +127,7 @@
       "ci_morning": 105.17,
       "overnight_n": 12,
       "morning_n": 6,
-      "saving_kg_co2": -0.14451
+      "saving_kg_co2": 0.14451
     }
   ],
   "coverage": [
@@ -167,5 +167,5 @@
     "figures\\fig5_coverage_loss.png"
   ],
   "attribution": "Contains National Grid ESO Carbon Intensity data, licensed under CC BY 4.0.",
-  "generated_at_utc": "2026-12-12T12:39:40.892804+00:00"
+  "generated_at_utc": "2026-12-12T13:04:04.456732+00:00"
 }

@@ -72,7 +72,8 @@ CREATE TABLE quarantine_payloads (
 -- 6. TABLE: outcomes
 -- One row per 30-minute half-hour slot in the assessed calendar.
 -- Calendar spine: 2026-11-18 00:00 UTC → 2026-12-10 23:30 UTC (1,104 slots).
--- Assignable: 720 slots (Train 288 | Val 144 | Test 288).
+-- Current spine: TRAIN 624 (48 startup losses), VAL 144, BUFFER 48, TEST 288.
+-- TRAIN/VAL/TEST contain 1,056 slots, of which 1,008 are non-startup; BUFFER is excluded from model evaluation.
 -- IMMUTABILITY enforced by trigger trg_outcomes_immutable.
 -- =============================================================================
 CREATE TABLE outcomes (

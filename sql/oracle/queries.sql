@@ -181,8 +181,8 @@ ORDER BY partition_label;
 
 
 -- ─────────────────────────────────────────────────────────────────────────────
--- QUERY 7 — Coverage & Loss Accounting (720 assignable slots)
--- Reports total assignable, captured, startup-loss, and breakdown by cause.
+-- QUERY 7 — Coverage & Loss Accounting by TRAIN/VAL/TEST partition
+-- Reports each assessed partition, captured, startup-loss, and breakdown by cause.
 -- ─────────────────────────────────────────────────────────────────────────────
 SELECT
   partition_label,

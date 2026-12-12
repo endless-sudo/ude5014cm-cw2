@@ -2,7 +2,7 @@
 app/web.py — FastAPI status & schedule dashboard
 UDE5014CM CW2 | Protocol v4 | Commit 604c45a
 Attribution: Contains National Grid ESO Carbon Intensity data, licensed under CC BY 4.0.
-Run: uvicorn app.web:app --host 0.0.0.0 --port 8000
+Run locally: uvicorn app.web:app --host 127.0.0.1 --port 8000
 """
 
 from __future__ import annotations
